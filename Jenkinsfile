@@ -1,10 +1,10 @@
 pipeline {
     agent {
-        docker {
-            image 'node:22-alpine'
-            args '-v /var/run/docker.sock:/var/run/docker.sock'
-        }
+    docker {
+        image 'node:22-alpine'
+        args '-u root -v /var/run/docker.sock:/var/run/docker.sock'
     }
+}
 
     options {
         timestamps()
