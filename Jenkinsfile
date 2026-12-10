@@ -1,8 +1,8 @@
-
 pipeline {
     agent {
         docker {
             image 'node:22-alpine'
+            args '-v /var/run/docker.sock:/var/run/docker.sock'
         }
     }
 
@@ -52,6 +52,43 @@ pipeline {
                 echo 'Building frontend...'
                 dir('frontend') {
                     sh 'CI=false npm run build'
+                }
+            }
+        }
+
+        stage('Stage 4 - Selenium Automated Testing') {
+            steps {
+                echo 'Installing Docker CLI in Jenkins agent...'
+                sh 'apk add --no-cache docker-cli'
+
+                echo 'Checking Docker connection...'
+                sh 'docker version'
+
+                echo 'Building custom Selenium Docker image...'
+                sh 'docker build -t eshop-selenium:${BUILD_NUMBER} selenium'
+
+                echo 'Creating report directory...'
+                sh 'mkdir -p "$WORKSPACE/selenium-reports"'
+
+                echo 'Running Selenium tests against deployed E-shop...'
+                sh '''
+                    docker run --rm \
+                        --network app_default \
+                        -e BASE_URL=http://eshop-frontend \
+                        -v "$WORKSPACE/selenium-reports:/reports" \
+                        eshop-selenium:${BUILD_NUMBER}
+                '''
+            }
+
+            post {
+                always {
+                    echo 'Publishing Selenium JUnit test results...'
+                    junit testResults: 'selenium-reports/report.xml',
+                          allowEmptyResults: true
+
+                    echo 'Archiving Selenium XML report...'
+                    archiveArtifacts artifacts: 'selenium-reports/report.xml',
+                                     allowEmptyArchive: true
                 }
             }
         }
