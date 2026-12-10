@@ -18,7 +18,7 @@ pipeline {
 
                 echo 'Installing frontend dependencies...'
                 dir('frontend') {
-                    sh 'npm ci'
+                    sh 'npm ci --cache /tmp/npm-cache'
                 }
 
                 echo 'Running ESLint and generating report...'
@@ -47,7 +47,7 @@ pipeline {
         stage('Stage 2 - Dependency Installation and Build') {
             steps {
                 echo 'Installing backend dependencies...'
-                sh 'npm ci --omit=dev'
+                sh 'npm ci --omit=dev --cache /tmp/npm-cache'
 
                 echo 'Building frontend...'
                 dir('frontend') {
