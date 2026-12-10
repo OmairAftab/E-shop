@@ -1,0 +1,24 @@
+
+# Dependencies
+node_modules
+**/node_modules
+
+# Environment and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Git
+.git
+.gitignore
+
+# Generated frontend files
+frontend/build
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

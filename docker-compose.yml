@@ -1,0 +1,66 @@
+
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: eshop-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: eshop-backend
+    restart: unless-stopped
+    env_file:
+      - /opt/eshop/secrets/backend.env
+    environment:
+      NODE_ENV: production
+      PORT: "8000"
+      DB_URL: mongodb://mongo:27017/eshop
+      FRONTEND_URL: http://18.182.27.41
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads_data:/app/uploads
+
+  socketio:
+    build:
+      context: ./socketIO
+      dockerfile: Dockerfile
+    container_name: eshop-socketio
+    restart: unless-stopped
+    environment:
+      PORT: "4000"
+      FRONTEND_URL: http://18.182.27.41
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_BACKEND_URL: http://18.182.27.41:8000
+        REACT_APP_SOCKET_URL: http://18.182.27.41:4000
+    container_name: eshop-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - socketio
+    ports:
+      - "80:80"
+
+volumes:
+  mongo_data:
+  uploads_data:
