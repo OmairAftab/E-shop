@@ -1,3 +1,6 @@
-export const server = "https://e-shop-backend-vgtu.onrender.com"
 
-export const backend_url="https://e-shop-backend-vgtu.onrender.com/"
+const server = process.env.REACT_APP_BACKEND_URL || "http://localhost:8000";
+
+export { server };
+
+export const backend_url = `${server}/`;
